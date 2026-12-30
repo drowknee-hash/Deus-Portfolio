@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deus — QA Tester, Discord Mod & WorldEnt Outreach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #020817;
+      --bg-ocean: #04122d;
+      --card: rgba(7, 22, 52, 0.72);
+      --card-hover: rgba(11, 32, 74, 0.88);
+      --border: rgba(56, 189, 248, 0.25);
+      --border-bright: rgba(125, 211, 252, 0.65);
+      --cyan: #38bdf8;
+      --electric: #7dd3fc;
+      --blue: #0ea5e9;
+      --text: #f0f9ff;
+      --muted: #93c5fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(180deg, #020617 0%, #05163a 35%, #072255 68%, #041430 100%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      line-height: 1.5;
+    }
+
+    /* Animated Lightning & Bubbles Canvas */
+    #vfx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Soft Anime Clouds */
+    .clouds {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .cloud {
+      position: absolute;
+      background: radial-gradient(ellipse at center, rgba(186, 230, 253, 0.16) 0%, rgba(56, 189, 248, 0.05) 55%, transparent 75%);
+      border-radius: 50%;
+      filter: blur(18px);
+      animation: drift linear infinite;
+    }
+
+    .cloud.c1 { width: 420px; height: 140px; top: 6%; left: -450px; animation-duration: 55s; }
+    .cloud.c2 { width: 520px; height: 160px; top: 18%; left: -550px; animation-duration: 72s; animation-delay: -20s; }
+    .cloud.c3 { width: 380px; height: 120px; top: 38%; left: -420px; animation-duration: 64s; animation-delay: -38s; }
+
+    @keyframes drift {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(100vw + 900px)); }
+    }
+
+    /* Animated Anime Ocean Waves at bottom */
+    .waves-wrap {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 170px;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .wave {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 200%;
+      height: 100%;
+      background-repeat: repeat-x;
+      background-position: 0 bottom;
+    }
+
+    .wave.w1 {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 160'%3E%3Cpath fill='%230284c7' fill-opacity='0.28' d='M0,96L60,106.7C120,117,240,139,360,128C480,117,600,75,720,69.3C840,64,960,96,1080,106.7C1200,117,1320,107,1380,101.3L1440,96L1440,160L0,160Z'/%3E%3C/svg%3E");
+      background-size: 50% 100%;
+      animation: waveMove 18s linear infinite;
+    }
+
+    .wave.w2 {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 160'%3E%3Cpath fill='%230ea5e9' fill-opacity='0.24' d='M0,112L80,96C160,80,320,48,480,58.7C640,69,800,123,960,128C1120,133,1280,91,1360,69.3L1440,48L1440,160L0,160Z'/%3E%3C/svg%3E");
+      background-size: 50% 100%;
+      animation: waveMove 12s linear infinite reverse;
+    }
+
+    .wave.w3 {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 160'%3E%3Cpath fill='%2338bdf8' fill-opacity='0.18' d='M0,128L90,117.3C180,107,360,85,540,90.7C720,96,900,128,1080,128C1260,128,1350,96,1440,80L1440,160L0,160Z'/%3E%3C/svg%3E");
+      background-size: 50% 100%;
+      animation: waveMove 8s linear infinite;
+    }
+
+    @keyframes waveMove {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* Main Container */
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 40px 20px 140px;
+    }
+
+    /* Top Nav */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+      padding: 12px 18px;
+      background: rgba(6, 20, 48, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: 0.04em;
+      color: var(--electric);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #e0f2fe;
+      background: rgba(14, 165, 233, 0.22);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8, 0 0 18px #7dd3fc;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    /* Hero */
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 28px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 0 40px rgba(14, 165, 233, 0.14);
+      margin-bottom: 28px;
+    }
+
+    .pfp-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .pfp {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--cyan);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.6), 0 0 48px rgba(14, 165, 233, 0.35);
+      background: #071936;
+      display: block;
+    }
+
+    .hero-info {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #ffffff 0%, #bae6fd 50%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 500;
+      margin-bottom: 18px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 11px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+      color: #020817;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.38);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 0 28px rgba(125, 211, 252, 0.65);
+    }
+
+    .btn-ghost {
+      background: rgba(14, 165, 233, 0.12);
+      color: #e0f2fe;
+      border-color: var(--border-bright);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(14, 165, 233, 0.24);
+    }
+
+    /* Animated Counters */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      backdrop-filter: blur(12px);
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--electric);
+      text-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+
+    /* Section Headings */
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin: 34px 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #e0f2fe;
+    }
+
+    .section-title span.tag {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid var(--border);
+      color: var(--electric);
+    }
+
+    /* WorldEnt Highlight Card */
+    .worldent-card {
+      background: linear-gradient(135deg, rgba(6, 28, 66, 0.88), rgba(4, 19, 44, 0.88));
+      border: 1px solid var(--border-bright);
+      border-radius: 22px;
+      padding: 28px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 0 34px rgba(56, 189, 248, 0.16);
+      margin-bottom: 24px;
+    }
+
+    .worldent-card h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.35rem;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .worldent-card p {
+      color: #cbd5e1;
+      font-size: 0.96rem;
+      margin-bottom: 14px;
+    }
+
+    .scout-box {
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px dashed rgba(125, 211, 252, 0.55);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+
+    .scout-box strong {
+      color: var(--electric);
+    }
+
+    /* Services */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .service-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      backdrop-filter: blur(12px);
+    }
+
+    .service-card h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.12rem;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .service-card p {
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+
+    /* Filter Tabs */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .filter-btn {
+      background: rgba(7, 22, 52, 0.72);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: var(--cyan);
+      color: #020817;
+      border-color: var(--cyan);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
+    }
+
+    /* Portfolio Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      text-decoration: none;
+      color: inherit;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      background: var(--card-hover);
+      border-color: var(--border-bright);
+      box-shadow: 0 10px 28px rgba(14, 165, 233, 0.22);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card h4 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.12rem;
+      color: #fff;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--electric);
+    }
+
+    .badge.ex {
+      border-color: rgba(148, 163, 184, 0.35);
+      background: rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+    }
+
+    .card-meta {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .card-link {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--cyan);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0ea5e9;
+      color: #020817;
+      font-weight: 700;
+      padding: 12px 22px;
+      border-radius: 999px;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding: 24px;
+        text-align: center;
+        justify-content: center;
+      }
+      .hero-actions {
+        justify-content: center;
+      }
+      .topbar {
+        flex-direction: column;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Clouds -->
+  <div class="clouds">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+  </div>
+
+  <!-- Lightning & Bubbles Canvas -->
+  <canvas id="vfx-canvas"></canvas>
+
+  <!-- Anime Ocean Waves -->
+  <div class="waves-wrap">
+    <div class="wave w1"></div>
+    <div class="wave w2"></div>
+    <div class="wave w3"></div>
+  </div>
+
+  <main class="container">
+    <header class="topbar">
+      <div class="brand">⚡ DEUS // PORTFOLIO</div>
+      <div class="status-pill"><span class="dot"></span> Open for Paid &amp; Free QA / Mod Work</div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="pfp-wrap">
+        <img src="1000009511.jpg" alt="Killua PFP" class="pfp" />
+      </div>
+      <div class="hero-info">
+        <h1>Deus</h1>
+        <p class="subtitle">Game Playtester • QA &amp; Bug Reporter • Discord Moderator • Outreach Executive @ WorldEnt</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="copyDiscord()">📋 Copy Discord: @monke_deus</button>
+          <a class="btn btn-ghost" href="https://www.games.worldent.online/" target="_blank" rel="noopener noreferrer">🌐 WorldEnt Studio ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Animated Counters -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-num" data-target="700" data-suffix="M+">0</div>
+        <div class="stat-label">Peak Game Visits Tested (Hunty Zombies)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" data-target="85" data-suffix="K+">0</div>
+        <div class="stat-label">Largest Community Staffed (/lovecats)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" data-target="100" data-suffix="K+">0</div>
+        <div class="stat-label">24 Games Network Visits</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" data-target="10" data-suffix="%">0</div>
+        <div class="stat-label">WorldEnt Game Scout Revenue Share</div>
+      </div>
+    </section>
+
+    <!-- WorldEnt Section -->
+    <h2 class="section-title">WorldEnt Studio <span class="tag">Outreach Executive</span></h2>
+    <section class="worldent-card">
+      <h3>LiveOps &amp; Acquisition with Partners</h3>
+      <p>
+        I'm an <strong>Outreach Executive</strong> at <strong>WorldEnt</strong> — a Roblox studio specializing in <strong>LiveOps management, player retention, updates, and game acquisition</strong> alongside our development partners. We help promising games scale cleanly and keep players coming back.
+      </p>
+      <div class="scout-box">
+        <strong>⚡ We're Hiring Game Scouts — 10% Revenue Share</strong><br />
+        No experience needed. If you spot and scout a game that signs with us, you earn <strong>10% of the revenue</strong> from that game. Every scout gets a <strong>full step-by-step guide</strong> on exactly what to look for and how to reach out. DM <strong>@monke_deus</strong> on Discord to start.
+      </div>
+      <a class="btn btn-primary" href="https://www.games.worldent.online/" target="_blank" rel="noopener noreferrer">Visit WorldEnt Website ↗</a>
+    </section>
+
+    <!-- Services -->
+    <h2 class="section-title">Services <span class="tag">Paid or Free</span></h2>
+    <section class="services-grid">
+      <div class="service-card">
+        <h3>🧪 Game Playtesting &amp; QA</h3>
+        <p>Structured bug hunting, UI/UX feedback, balance notes, and edge-case testing for Roblox and VR titles — available paid or occasionally free depending on the project.</p>
+      </div>
+      <div class="service-card">
+        <h3>🛡️ Discord Moderation</h3>
+        <p>Experienced keeping active gaming communities safe, organized, and engaged — handling tickets, reports, automod, and day-to-day chat moderation.</p>
+      </div>
+    </section>
+
+    <!-- Experience -->
+    <h2 class="section-title">Experience &amp; Projects <span class="tag">Verified Links</span></h2>
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterCards('all', this)">All</button>
+      <button class="filter-btn" onclick="filterCards('game', this)">Tested Games</button>
+      <button class="filter-btn" onclick="filterCards('staff', this)">Discord Staff</button>
+      <button class="filter-btn" onclick="filterCards('qa', this)">QA &amp; Hubs</button>
+    </div>
+
+    <section class="grid" id="portfolio-grid">
+      <a class="card" data-type="game" href="https://www.roblox.com/discover/?Keyword=Hunty%20Zombies" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="card-top"><h4>Hunty Zombies</h4><span class="badge ex">Ex</span></div>
+          <p class="card-meta">700M+ Visits • Roblox</p>
+        </div>
+        <span class="card-link">Open Game ↗</span>
+      </a>
+
+      <a class="card" data-type="game" href="https://www.roblox.com/discover/?Keyword=Hunt%20a%20Brainrot" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="card-top"><h4>Hunt a Brainrot</h4><span class="badge">QA Tester</span></div>
+          <p class="card-meta">40K+ Visits • Roblox</p>
+        </div>
+        <span class="card-link">Open Game ↗</span>
+      </a>
+
+      <a class="card" data-type="game" href="https://www.roblox.com/discover/?Keyword=Rod%20and%20Reef" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="card-top"><h4>Rod and Reef</h4><span class="badge">QA Tester</span></div>
+          <p class="card-meta">Roblox Fishing Experience</p>
+        </div>
+        <span class="card-link">Open Game ↗</span>
+      </a>
+
+      <a class="card" data-type="qa" href="https://discord.gg/JYWtmQ8Ms5" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="card-top"><h4>24 Games</h4><span class="badge">Network</span></div>
+          <p class="card-meta">Discord Server • ~100K+ Overall Visits</p>
+        </div>
+        <span class="card-link">Join Discord ↗</span>
+      </a>
+
+      <a class="card" data-type="qa" href="https://discord.gg/qac" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="card-top"><h4>QA Central</h4><span class="badge">QA Hub</span></div>
+          <p class="card-meta">Server for Testing Developer Games</p>
+        </div>
+        <span class="card-link">Join Discord ↗</span>
+      </a>
+
+      <a class="card" data-type="game" href="https://discord.gg/fishyvr" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="card-top"><h4>Fishy</h4><span class="badge">VR Game</span></div>
+          <p class="card-meta">VR Playtesting • Discord Community</p>
+        </div>
+        <span class="card-link">Join Discord ↗</span>
+      </a>
+
+      <a class="card" data-type="game" href="https://discord.gg/boogasmp" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="card-top"><h4>Booga SMP</h4><span class="badge ex">Ex</span></div>
+          <p class="card-meta">Unreleased Game • Discord</p>
+        </div>
+        <span class="card-link">Join Discord ↗</span>
+      </a>
+
+      <a class="card" data-type="game" href="https://www.roblox.com/games/99379559064440/Honey-Tower-Defense" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="card-top"><h4>Honey TD</h4><span class="badge ex">Ex</span></div>
+          <p class="card-meta">Roblox Tower Defense</p>
+        </div>
+        <span class="card-link">Open Game ↗</span>
+      </a>
+
+      <a class="card" data-type="game" href="https://www.roblox.com/games/131005233199761/Sell-A-Sword" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="card-top"><h4>Sell a Sword</h4><span class="badge ex">Ex</span></div>
+          <p class="card-meta">Roblox Experience</p>
+        </div>
+        <span class="card-link">Open Game ↗</span>
+      </a>
+
+      <a class="card" data-type="staff" href="https://www.roblox.com/discover/?Keyword=Garden%20TD" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="card-top"><h4>Garden TD</h4><span class="badge ex">Ex Value Team</span></div>
+          <p class="card-meta">Staff / Value Team Member • Roblox</p>
+        </div>
+        <span class="card-link">Open Game ↗</span>
+      </a>
+
+      <a class="card" data-type="staff" href="https://discord.gg/lovecats" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="card-top"><h4>/lovecats</h4><span class="badge ex">Ex Staff</span></div>
+          <p class="card-meta">85,000+ Members • Discord Server</p>
+        </div>
+        <span class="card-link">Join Discord ↗</span>
+      </a>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Copied @monke_deus to clipboard!</div>
+
+  <script>
+    function copyDiscord() {
+      navigator.clipboard.writeText('monke_deus');
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function filterCards(type, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('#portfolio-grid .card').forEach(card => {
+        card.style.display = (type === 'all' || card.dataset.type === type) ? 'flex' : 'none';
+      });
+    }
+
+    // Animated Counters
+    document.querySelectorAll('.stat-num').forEach(el => {
+      const target = Number(el.dataset.target);
+      const suffix = el.dataset.suffix || '';
+      let current = 0;
+      const step = Math.max(1, Math.ceil(target / 45));
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= target) {
+          current = target;
+          clearInterval(timer);
+        }
+        el.textContent = current + suffix;
+      }, 28);
+    });
+
+    // Bubbles + Killua Electric Lightning Canvas VFX
+    const canvas = document.getElementById('vfx-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H;
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const bubbles = Array.from({ length: 34 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: 2 + Math.random() * 7,
+      speed: 0.35 + Math.random() * 0.9,
+      wobble: Math.random() * Math.PI * 2
+    }));
+
+    const bolts = [];
+    function spawnBolt() {
+      const startX = Math.random() * W;
+      const points = [{ x: startX, y: 0 }];
+      let cx = startX, cy = 0;
+      const segments = 9 + Math.floor(Math.random() * 6);
+      for (let i = 0; i < segments; i++) {
+        cx += (Math.random() - 0.5) * 90;
+        cy += (H * 0.55) / segments;
+        points.push({ x: cx, y: cy });
+      }
+      bolts.push({ points, life: 1 });
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, W, H);
+
+      // Bubbles
+      for (const b of bubbles) {
+        b.y -= b.speed;
+        b.wobble += 0.02;
+        if (b.y < -15) {
+          b.y = H + 15;
+          b.x = Math.random() * W;
+        }
+        ctx.beginPath();
+        ctx.arc(b.x + Math.sin(b.wobble) * 8, b.y, b.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(125, 211, 252, 0.14)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // Random electric lightning
+      if (Math.random() < 0.012) spawnBolt();
+
+      for (let i = bolts.length - 1; i >= 0; i--) {
+        const bolt = bolts[i];
+        ctx.save();
+        ctx.beginPath();
+        bolt.points.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.strokeStyle = `rgba(125, 211, 252, ${bolt.life * 0.9})`;
+        ctx.lineWidth = 2.5;
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 18;
+        ctx.stroke();
+        ctx.restore();
+
+        bolt.life -= 0.045;
+        if (bolt.life <= 0) bolts.splice(i, 1);
+      }
+
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
